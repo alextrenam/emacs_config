@@ -1,6 +1,8 @@
 (setq inhibit-startup-message t		; Don't show the splash screen
       visible-bell nil)			; Flashes to replace beep sound for illegal actions
 
+(setq make-backup-files nil)            ; Don't make backup (~) files
+
 ;; Navigation
 (windmove-default-keybindings)		; Swtich window with SHIFT + ARROWS
 
@@ -15,6 +17,10 @@
 
 ;; Useful visual aids
 (global-display-line-numbers-mode 1)	; Display line numbers
+
+;; SHOULD SET A HOOK SO THAT LINE NUMBERS DON'T SHOW IN E.G. SHELL MODE
+
+(column-number-mode 1) 			; Column numbers
 (global-hl-line-mode 1)			; Highlight the current line
 (blink-cursor-mode 1)			; Blink the cursor (10 blinks then static)
 
@@ -58,14 +64,24 @@
   :config
   (add-hook 'after-change-major-mode-hook #'rainbow-mode))
 
+;; Make it easier to see which parantheses match
+(use-package rainbow-delimiters
+  :init (rainbow-delimiters-mode 1))
+
+;; WOULD BE USEFUL TO SORT THE ABOVE SO IT WORKS IN LATEX
+
+(use-package which-key
+  :init (which-key-mode)
+  :diminish which-key-mode
+  :config (setq which-key-idle-delay 0.3))
+
 ;; Improved navigation (e.g. visual autocomplete, fuzzy find) in minibuffer
 (use-package vertico
   :init (vertico-mode 1))
 
 ;; Frequently used entries appear first
 (use-package prescient
-  :config
-  (prescient-persist-mode 1))
+  :config (prescient-persist-mode 1))
 
 ;; Frequently used entries appear first
 (use-package vertico-prescient
@@ -91,6 +107,15 @@
 (global-set-key (kbd "C-s") #'consult-line)
 (global-set-key (kbd "C-x b") #'consult-buffer)
 (global-set-key (kbd "M-y") #'consult-yank-pop)
+
+;; Dired uses the same buffer when navigating
+(put 'dired-find-alternate-file 'disabled nil)
+
+(with-eval-after-load 'dired
+  (define-key dired-mode-map (kbd "RET") 'dired-find-alternate-file)
+  (define-key dired-mode-map (kbd "^")
+    (lambda () (interactive) (find-alternate-file ".."))))
+
 
 ;; Terminal emulator inside Emacs
 (use-package vterm)
@@ -119,7 +144,7 @@
 			     ;; Pyright for type errors and completions
 			     ("pyright-langserver" "--stdio")
 			     ;; Ruff for style and lint warnings
-			     ("ruff-lsp")
+			     ; ("ruff-lsp")
 			     )
 	       )
   )
@@ -127,13 +152,50 @@
 ;; C++ LSP server stuff
 (add-hook 'c++-mode-hook #'eglot-ensure)
 
+;; Rust
+(use-package rust-mode)
+
+(add-hook 'rust-mode-hook #'eglot-ensure)
+
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(rust-mode . ("rust-analyzer"))))
+
+;; Org mode
+(use-package org-modern
+  :hook (org-mode . org-modern-mode))
+
+(add-hook 'org-mode-hook #'variable-pitch-mode)
+(use-package mixed-pitch
+  :hook (org-mode . mixed-pitch-mode))
+
+(setq org-startup-with-latex-preview t)
+(use-package org-fragtog
+  :hook (org-mode . org-fragtog-mode))
+
+(use-package org-roam
+  :ensure t
+  :custom
+  (org-roam-directory "~/Repos/dnd") ; your notes folder
+  :config
+  (org-roam-db-autosync-mode))
+
+;; Opens a live graph in browser
+(use-package org-roam-ui
+  :after org-roam
+  :hook (org-roam . org-roam-ui-mode))
+
+
 (custom-set-variables
  ;; custom-set-variables was added by Custom.
  ;; If you edit it by hand, you could mess it up, so be careful.
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(auth-source-save-behavior nil)
- '(package-selected-packages nil)
+ '(package-selected-packages
+   '(auctex consult doom-modeline magit marginalia mixed-pitch orderless
+	    org-fragtog org-modern org-roam org-roam-ui rainbow-delimiters
+	    rainbow-mode rust-mode vertico-prescient vterm))
  '(safe-local-variable-values '((TeX-master . BAIL_2024) (TeX-master . t))))
 
 (custom-set-faces
