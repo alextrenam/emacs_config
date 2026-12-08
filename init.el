@@ -129,6 +129,12 @@
 ;; Terminal emulator inside Emacs
 (use-package vterm)
 
+;; CSV files
+(use-package csv-mode
+  :ensure t
+  :mode "\\.csv\\'"
+  :hook (csv-mode . csv-align-mode))
+
 ;; Git
 (use-package magit)
 
@@ -213,8 +219,8 @@
  ;; If there is more than one, they won't work right.
  '(auth-source-save-behavior nil)
  '(package-selected-packages
-   '(astro-ts-mode auctex consult doom-modeline indent-bars magit marginalia
-		   mixed-pitch orderless org-fragtog org-modern org-roam-ui
+   '(astro-ts-mode auctex consult csv-mode doom-modeline indent-bars magit marginalia
+		   mixed-pitch orderless org-fragtog org-modern org-roam org-roam-ui
 		   rainbow-delimiters rainbow-mode rg rust-mode
 		   vertico-prescient vterm))
  '(safe-local-variable-values '((TeX-master . BAIL_2024) (TeX-master . t))))
