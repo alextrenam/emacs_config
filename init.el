@@ -1,3 +1,5 @@
+;;; -*- lexical-binding: t; -*-
+
 (setq inhibit-startup-message t		; Don't show the splash screen
       visible-bell nil)			; Flashes to replace beep sound for illegal actions
 
@@ -70,10 +72,17 @@
 
 ;; WOULD BE USEFUL TO SORT THE ABOVE SO IT WORKS IN LATEX
 
+;; Vertical lines to show matching indents
+(use-package indent-bars
+  :hook (prog-mode . indent-bars-mode))
+
 (use-package which-key
   :init (which-key-mode)
   :diminish which-key-mode
   :config (setq which-key-idle-delay 0.3))
+
+;; Fast searching (ripgrep)
+(use-package rg)
 
 ;; Improved navigation (e.g. visual autocomplete, fuzzy find) in minibuffer
 (use-package vertico
@@ -161,6 +170,18 @@
   (add-to-list 'eglot-server-programs
                '(rust-mode . ("rust-analyzer"))))
 
+;; Astro
+(use-package astro-ts-mode
+  :mode "\\.astro\\'")
+
+(setq treesit-language-source-alist
+      '((astro "https://github.com/virchau13/tree-sitter-astro")
+        (css "https://github.com/tree-sitter/tree-sitter-css")
+        (html "https://github.com/tree-sitter/tree-sitter-html")
+        (typescript "https://github.com/tree-sitter/tree-sitter-typescript"
+                    "master"
+                    "typescript/src")))
+
 ;; Org mode
 (use-package org-modern
   :hook (org-mode . org-modern-mode))
@@ -174,7 +195,6 @@
   :hook (org-mode . org-fragtog-mode))
 
 (use-package org-roam
-  :ensure t
   :custom
   (org-roam-directory "~/Repos/dnd") ; your notes folder
   :config
@@ -193,9 +213,10 @@
  ;; If there is more than one, they won't work right.
  '(auth-source-save-behavior nil)
  '(package-selected-packages
-   '(auctex consult doom-modeline magit marginalia mixed-pitch orderless
-	    org-fragtog org-modern org-roam org-roam-ui rainbow-delimiters
-	    rainbow-mode rust-mode vertico-prescient vterm))
+   '(astro-ts-mode auctex consult doom-modeline indent-bars magit marginalia
+		   mixed-pitch orderless org-fragtog org-modern org-roam-ui
+		   rainbow-delimiters rainbow-mode rg rust-mode
+		   vertico-prescient vterm))
  '(safe-local-variable-values '((TeX-master . BAIL_2024) (TeX-master . t))))
 
 (custom-set-faces
